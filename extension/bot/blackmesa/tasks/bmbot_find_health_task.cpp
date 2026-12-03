@@ -161,3 +161,11 @@ bool CBlackMesaBotFindHealthTask::IsHealthSourceValid()
 
 	return true;
 }
+
+TaskEventResponseResult<CBlackMesaBot> CBlackMesaBotFindHealthTask::OnStuck(CBlackMesaBot* bot)
+{
+	// The health source may lie on a prop or behind an obstacle the nav mesh does not know about: give up and leave
+	// it alone for a while instead of pushing against the obstacle until the stuck suicide.
+	bot->IgnoreUnreachableItem(m_healthSource.Get());
+	return TryDone(PRIORITY_HIGH, "Stuck on the way to the health source.");
+}

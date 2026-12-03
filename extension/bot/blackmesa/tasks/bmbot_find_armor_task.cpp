@@ -42,9 +42,10 @@ private:
 
 bool CBlackMesaBotFindArmorTask::IsPossible(CBlackMesaBot* bot, CBaseEntity** item)
 {
-	if (bot->GetArmorPercentage() < 0.99f)
+	// armor is (almost) full: nothing to pick up (this used to return true here, with no item)
+	if (bot->GetArmorPercentage() >= 0.99f)
 	{
-		return true;
+		return false;
 	}
 
 	CBlackMesaArmorCollector collector(bot);
@@ -276,3 +277,11 @@ bool CBlackMesaBotFindArmorTask::FindArmorSource(CBlackMesaBot* bot, CBaseEntity
 	return true;
 }
 
+
+TaskEventResponseResult<CBlackMesaBot> CBlackMesaBotFindArmorTask::OnStuck(CBlackMesaBot* bot)
+{
+	// The armor source may lie on a prop or behind an obstacle the nav mesh does not know about: give up and leave
+	// it alone for a while instead of pushing against the obstacle until the stuck suicide.
+	bot->IgnoreUnreachableItem(m_armorSource.Get());
+	return TryDone(PRIORITY_HIGH, "Stuck on the way to the armor source.");
+}

@@ -29,6 +29,8 @@ public:
 	TaskEventResponseResult<CBlackMesaBot> OnMoveToSuccess(CBlackMesaBot* bot, CPath* path) override;
 	TaskEventResponseResult<CBlackMesaBot> OnWeaponEquip(CBlackMesaBot* bot, CBaseEntity* weapon) override;
 
+	TaskEventResponseResult<CBlackMesaBot> OnStuck(CBlackMesaBot* bot) override;
+
 	const char* GetName() const override { return "FindWeapon"; }
 private:
 	CHandle<CBaseEntity> m_weapon;

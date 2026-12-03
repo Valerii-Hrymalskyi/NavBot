@@ -22,6 +22,8 @@ public:
 
 	TaskEventResponseResult<CBlackMesaBot> OnMoveToSuccess(CBlackMesaBot* bot, CPath* path) override;
 
+	TaskEventResponseResult<CBlackMesaBot> OnStuck(CBlackMesaBot* bot) override;
+
 	const char* GetName() const override { return "FindHealth"; }
 private:
 	CHandle<CBaseEntity> m_healthSource;

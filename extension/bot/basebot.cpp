@@ -10,6 +10,7 @@
 #include <sdkports/sdk_takedamageinfo.h>
 #include <sdkports/sdk_traces.h>
 #include <am-float.h>
+#include <algorithm>
 #include "basebot_behavior.h"
 #include "basebot.h"
 
@@ -667,6 +668,52 @@ CBaseEntity* CBaseBot::SelectNearestEntity(CBaseEntity* first, CBaseEntity* seco
 	}
 
 	return second;
+}
+
+static ConVar sm_navbot_stuck_item_ignore_time("sm_navbot_stuck_item_ignore_time", "120", FCVAR_GAMEDLL,
+	"Seconds a bot leaves an item alone after getting stuck on the way to it (0 = don't leave items alone).", true, 0.0f, true, 3600.0f);
+
+void CBaseBot::IgnoreUnreachableItem(CBaseEntity* item)
+{
+	const float duration = sm_navbot_stuck_item_ignore_time.GetFloat();
+
+	if (item == nullptr || duration <= 0.0f)
+	{
+		return;
+	}
+
+	const float now = gpGlobals->curtime;
+
+	// forget expired entries and entries whose entity is gone
+	m_ignoreditems.erase(std::remove_if(m_ignoreditems.begin(), m_ignoreditems.end(), [now](const std::pair<CHandle<CBaseEntity>, float>& entry) {
+		return entry.second <= now || entry.first.Get() == nullptr;
+	}), m_ignoreditems.end());
+
+	for (auto& entry : m_ignoreditems)
+	{
+		if (entry.first.Get() == item)
+		{
+			entry.second = now + duration;
+			return;
+		}
+	}
+
+	m_ignoreditems.emplace_back(CHandle<CBaseEntity>(item), now + duration);
+}
+
+bool CBaseBot::IsItemIgnored(CBaseEntity* item) const
+{
+	const float now = gpGlobals->curtime;
+
+	for (auto& entry : m_ignoreditems)
+	{
+		if (entry.second > now && entry.first.Get() == item)
+		{
+			return true;
+		}
+	}
+
+	return false;
 }
 
 void CBaseBot::ExecuteQueuedCommands()

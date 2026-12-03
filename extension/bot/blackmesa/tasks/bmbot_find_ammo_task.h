@@ -18,6 +18,8 @@ public:
 	TaskResult<CBlackMesaBot> OnTaskStart(CBlackMesaBot* bot, AITask<CBlackMesaBot>* pastTask) override;
 	TaskResult<CBlackMesaBot> OnTaskUpdate(CBlackMesaBot* bot) override;
 
+	TaskEventResponseResult<CBlackMesaBot> OnStuck(CBlackMesaBot* bot) override;
+
 	const char* GetName() const override { return "FindAmmo"; }
 private:
 	int m_maxCarry;

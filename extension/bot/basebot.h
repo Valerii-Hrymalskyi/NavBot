@@ -11,6 +11,7 @@
 #include <extplayer.h>
 #include <sdkports/sdk_timers.h>
 #include <sdkports/sdk_traces.h>
+#include <sdkports/sdk_ehandle.h>
 #include <util/librandom.h>
 #include "interfaces/event_listener.h"
 #include "interfaces/playercontrol.h"
@@ -332,6 +333,14 @@ public:
 	 * @return Nearest entity between the two.
 	 */
 	CBaseEntity* SelectNearestEntity(CBaseEntity* first, CBaseEntity* second) const;
+	/**
+	 * @brief Remembers an item the bot could not reach: it got stuck on the way (the item lies on a prop or
+	 * behind an obstacle the nav mesh does not know about). Item searches skip it for sm_navbot_stuck_item_ignore_time seconds.
+	 * @param item Item entity.
+	 */
+	void IgnoreUnreachableItem(CBaseEntity* item);
+	// True if item searches should skip this item (see IgnoreUnreachableItem).
+	bool IsItemIgnored(CBaseEntity* item) const;
 protected:
 	bool m_isfirstspawn;
 
@@ -378,6 +387,7 @@ private:
 	float m_puppetnextlog{ 0.0f }; // next sm_navbot_debug_puppet log
 	const CNavPrerequisite* m_lastPrerequisite; // Last prerequisite this bot used
 	CountdownTimer m_clearLastPrerequisiteTimer;
+	std::vector<std::pair<CHandle<CBaseEntity>, float>> m_ignoreditems; // unreachable items and the time they may be picked again
 
 	void ExecuteQueuedCommands();
 };

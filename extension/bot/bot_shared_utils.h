@@ -918,6 +918,12 @@ namespace botsharedutils::search
 				return false;
 			}
 
+			// the bot got stuck going to this item recently (CBaseBot::IgnoreUnreachableItem)
+			if (bot->IsItemIgnored(entity))
+			{
+				return false;
+			}
+
 			// check game/mod specific pick up restrictions
 			if (!modhelpers->CanPlayerPickUpItem(entity, bot->GetEntity()))
 			{

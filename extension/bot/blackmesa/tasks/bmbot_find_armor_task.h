@@ -19,6 +19,8 @@ public:
 
 	TaskEventResponseResult<CBlackMesaBot> OnMoveToSuccess(CBlackMesaBot* bot, CPath* path) override;
 
+	TaskEventResponseResult<CBlackMesaBot> OnStuck(CBlackMesaBot* bot) override;
+
 	const char* GetName() const override { return "FindArmor"; }
 private:
 	CHandle<CBaseEntity> m_armorSource;
