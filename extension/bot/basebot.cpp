@@ -6,6 +6,7 @@
 #include <util/entprops.h>
 #include <util/sdkcalls.h>
 #include <mods/basemod.h>
+#include <navmesh/nav_mesh.h>
 #include <tier1/convar.h>
 #include <sdkports/sdk_takedamageinfo.h>
 #include <sdkports/sdk_traces.h>
@@ -603,6 +604,18 @@ void CBaseBot::Spawn()
 	m_spawnTime = gpGlobals->curtime;
 	m_homepos = GetAbsOrigin();
 	Reset();
+
+	// The last known nav area is still the one where the bot died (it is only updated on the ground, a few times a
+	// second): tasks started right after the spawn computed their paths from there and the bot walked straight towards
+	// that place, over gaps too (Black Mesa dm_stack: back into the death pit it had just fallen into). Look the area
+	// up again at the spawn point; if the bot is still in the air, take the nearest area below it.
+	ClearLastKnownNavArea();
+	UpdateLastKnownNavArea(true);
+
+	if (GetLastKnownNavArea() == nullptr)
+	{
+		SetLastKnownNavArea(TheNavMesh->GetNearestNavArea(GetAbsOrigin(), 256.0f, false, true));
+	}
 }
 
 void CBaseBot::FirstSpawn()

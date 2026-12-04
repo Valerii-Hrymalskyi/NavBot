@@ -284,9 +284,35 @@ public:
 
 		if (areaCount == 1)
 		{
+			// The search got nowhere from the start area: a trivial path is a straight line to the goal. Don't walk it
+			// when the goal was not reached and the line crosses a gap: on maps above a death pit (Black Mesa dm_stack)
+			// the bots walked off the edge to their death.
+			if (!pathBuildResult && bot->GetMovementInterface()->HasPotentialGap(start, endPos))
+			{
+				OnPathChanged(bot, AIPath::ResultType::NO_PATH);
+				return false;
+			}
+
 			BuildTrivialPath(start, goal);
 			OnPathChanged(bot, AIPath::ResultType::COMPLETE_PATH);
 			return true;
+		}
+
+		// A failed path still ends with a straight segment from the closest area to the goal (includeGoalOnFailure).
+		// When that segment crosses a gap, end the path at the point of the closest area nearest to the goal instead,
+		// for the same reason as above. The path keeps its final ground segment: the navigator expects one after a
+		// ladder (without it a path ending with a ladder crashed in CMeshNavigator::ElevatorUpdate, 04.12).
+		Vector finalPos = endPos;
+
+		if (!pathBuildResult && includeGoalOnFailure)
+		{
+			Vector closestPoint;
+			closestArea->GetClosestPointOnArea(endPos, &closestPoint);
+
+			if (bot->GetMovementInterface()->HasPotentialGap(closestPoint, endPos))
+			{
+				finalPos = closestPoint;
+			}
 		}
 
 		// the path is built from end to start, include the end position first
@@ -295,7 +321,7 @@ public:
 			BotPathSegment* segment = &m_segments.emplace_back();
 
 			segment->area = closestArea;
-			segment->goal = endPos;
+			segment->goal = finalPos;
 			segment->type = AIPath::SegmentType::SEGMENT_GROUND;
 		}
 
